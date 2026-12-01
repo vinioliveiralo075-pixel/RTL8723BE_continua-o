@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+﻿// SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Issen Software Group
 // Adapted from TetherKitNext (Issen Software Group) / TetherKit (c) 2026 TetherKit contributors.
 
@@ -6,7 +6,7 @@ import AppKit
 import SwiftUI
 
 /// The panel behind the menu bar icon (HeliPort style): status, a quick network list with
-/// lock / signal, connect or disconnect, Join Other Network…, the main window and Quit.
+/// lock / signal, connect or disconnect, Join Other Networkâ€¦, the main window and Quit.
 struct MenuBarPanel: View {
     @Bindable var model: AppModel
     @Environment(\.openWindow) private var openWindow
@@ -57,9 +57,9 @@ struct MenuBarPanel: View {
             }
             switch model.phase {
             case .connected:
-                Text("\(model.securityLabel) · \(model.rssi) dBm · channel \(model.channel)")
+                Text("\(model.securityLabel) Â· \(model.rssi) dBm Â· channel \(model.channel)")
                     .font(.caption).foregroundStyle(.secondary)
-                Text(model.stage == .online ? "\(model.interfaceName) · \(model.ipAddress)" : model.stage.label)
+                Text(model.stage == .online ? "\(model.interfaceName) Â· \(model.ipAddress)" : model.stage.label)
                     .font(.system(.caption, design: .monospaced)).foregroundStyle(.secondary)
             case .connecting:
                 HStack(spacing: 6) {
@@ -84,7 +84,7 @@ struct MenuBarPanel: View {
                 if model.isScanning { ProgressView().controlSize(.mini) }
             }
             if model.quickList.isEmpty {
-                Text(model.isScanning ? "Scanning…" : "No networks found. Scan to look again.")
+                Text(model.isScanning ? "Scanningâ€¦" : "No networks found. Scan to look again.")
                     .font(.callout).foregroundStyle(.secondary)
                     .padding(.vertical, Design.Spacing.tight)
             } else {
@@ -100,7 +100,7 @@ struct MenuBarPanel: View {
                 }
                 .frame(maxHeight: 260)
                 if model.hiddenNetworkCount > 0 {
-                    Text("+ \(model.hiddenNetworkCount) hidden — use Join Other Network…")
+                    Text("+ \(model.hiddenNetworkCount) hidden â€” use Join Other Networkâ€¦")
                         .font(.caption2).foregroundStyle(.tertiary)
                 }
             }
@@ -129,7 +129,7 @@ struct MenuBarPanel: View {
                     .toggleStyle(.checkbox).controlSize(.small)
             }
             .disabled(!model.driverLoaded || model.isScanning || model.isBusy || model.phase == .connecting)
-            Button("Join Other Network…") {
+            Button("Join Other Networkâ€¦") {
                 model.joinOtherRequested = true
                 dismiss()
                 presentMainWindow(openWindow)
@@ -177,13 +177,13 @@ private struct MenuNetworkRow: View {
             }
             .padding(.vertical, 4).padding(.horizontal, 6)
             .contentShape(Rectangle())
-            .background(hovering && network.canJoin ? Color.accentColor.opacity(0.18) : .clear,
+            .background(hovering && network.canJoin ? Color.accentColor.opacity(0.18) : Color.clear,
                         in: RoundedRectangle(cornerRadius: 6))
         }
         .buttonStyle(.plain)
         .disabled(!network.canJoin || isCurrent || model.isBusy)
         .opacity(network.canJoin ? 1 : 0.5)
-        .help(network.joinHelp.isEmpty ? "\(network.securityLabel) · \(network.rssi) dBm" : network.joinHelp)
+        .help(network.joinHelp.isEmpty ? "\(network.securityLabel) Â· \(network.rssi) dBm" : network.joinHelp)
         .onHover { hovering = $0 }
     }
 }

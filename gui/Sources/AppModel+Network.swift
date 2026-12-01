@@ -1,14 +1,14 @@
-// SPDX-License-Identifier: MIT
+﻿// SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Issen Software Group
 
 import AppKit
 
-/// Auto-connect, "Join Other Network…" and the menu bar helpers. The IPC is untouched: everything
+/// Auto-connect, "Join Other Networkâ€¦" and the menu bar helpers. The IPC is untouched: everything
 /// here is built on scan / connect / disconnect.
 extension AppModel {
     // MARK: Menu bar icon
 
-    /// 0...1 for the variable-value Wi-Fi symbol (-90 dBm … -45 dBm).
+    /// 0...1 for the variable-value Wi-Fi symbol (-90 dBm â€¦ -45 dBm).
     var menuBarSignal: Double {
         switch phase {
         case .connected: return min(1, max(0.1, (Double(rssi) + 90) / 45))
@@ -35,7 +35,7 @@ extension AppModel {
 
     // MARK: Joining from the lists
 
-    /// Open → join now. Known → use the Keychain password. Otherwise ask for one.
+    /// Open â†’ join now. Known â†’ use the Keychain password. Otherwise ask for one.
     func requestJoin(_ network: WiFiNetwork) {
         guard network.canJoin else { return }
         if network.isOpen {
@@ -47,7 +47,7 @@ extension AppModel {
         }
     }
 
-    // MARK: Join Other Network…
+    // MARK: Join Other Networkâ€¦
 
     /// Joins by name. The kext connects by BSSID, so the AP is found in a fresh scan: a visible
     /// SSID is used directly; a hidden one is tried against the strongest scan entries that
@@ -61,7 +61,7 @@ extension AppModel {
             return false
         }
         guard !secured || (8...63).contains(password.count) else {
-            lastJoinError = "The password must be 8–63 characters."
+            lastJoinError = "The password must be 8â€“63 characters."
             return false
         }
         await scan()
@@ -87,7 +87,7 @@ extension AppModel {
             }
         }
         guard !candidates.isEmpty else {
-            lastJoinError = "“\(name)” was not found. For a hidden network, make sure it is in range "
+            lastJoinError = "â€œ\(name)â€ was not found. For a hidden network, make sure it is in range "
                 + "(the scan found no hidden access point of that type) or enter its BSSID under Advanced."
             log("Join Other: \(lastJoinError ?? "")", .error)
             return false
@@ -96,12 +96,12 @@ extension AppModel {
             if !hidden {
                 if candidate.isOpen == secured { // security mismatch with what the user chose
                     lastJoinError = secured
-                        ? "“\(name)” is an open network; choose Security: None."
-                        : "“\(name)” is secured (\(candidate.securityLabel)); choose a password-based security."
+                        ? "â€œ\(name)â€ is an open network; choose Security: None."
+                        : "â€œ\(name)â€ is secured (\(candidate.securityLabel)); choose a password-based security."
                     return false
                 }
                 if !candidate.canJoin {
-                    lastJoinError = "Can't join “\(name)”: \(candidate.joinHelp)"
+                    lastJoinError = "Can't join â€œ\(name)â€: \(candidate.joinHelp)"
                     return false
                 }
             }
@@ -155,7 +155,7 @@ extension AppModel {
         for attempt in 0..<3 {
             guard autoConnectEnabled, driverLoaded, !userDisconnected, !isBusy else { return }
             if phase == .connected || phase == .connecting { return }
-            if attempt == 0 { log("Auto-connect (\(reason))…") }
+            if attempt == 0 { log("Auto-connect (\(reason))â€¦") }
             await scan()
             guard phase != .connected else { return }
 
@@ -171,7 +171,7 @@ extension AppModel {
                 if await join(network, password: password, quiet: true) { return }
                 if lastJoinError?.hasPrefix("Blocked") == true { return }
             }
-            let hiddenKnown = knownNetworks.filter { $0.hidden && !networks.contains(where: { n in n.ssid == $0.ssid }) }
+            let hiddenKnown = knownNetworks.filter { k in k.hidden && !networks.contains(where: { n in n.ssid == k.ssid }) }
             for k in hiddenKnown {
                 guard !userDisconnected else { return }
                 let password = k.secured ? KeychainStore.password(for: k.ssid) : ""
