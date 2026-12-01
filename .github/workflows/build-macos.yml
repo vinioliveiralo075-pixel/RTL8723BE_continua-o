@@ -1,0 +1,39 @@
+name: Build macOS Kext and DMG
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check Xcode / Command Line Tools
+        run: |
+          xcodebuild -version || true
+          swift --version || true
+          clang --version
+
+      - name: Make scripts executable and run build
+        run: |
+          chmod +x scripts/*.sh
+          if [ -f "./scripts/build_dmg.sh" ]; then
+            ./scripts/build_dmg.sh
+          else
+            make
+          fi
+
+      - name: Upload build and dist artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rtl8723be-macos-artifacts
+          path: |
+            build/
+            dist/
+          if-no-files-found: ignore
